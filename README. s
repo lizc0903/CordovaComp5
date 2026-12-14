@@ -1,0 +1,62 @@
+# DistilGPT2 Text Generation Experiments
+
+Elizabeth Cordova – Competency 5
+
+I tested how a small pretrained language model reads and writes text, to help decide whether a text-generation feature
+ is worth prototyping further.
+
+## Model and versions
+
+- **Model:** `distilbert/distilgpt2` (82 million parameters, Apache 2.0 License)
+- **Python:** 3.13.14
+- **torch:** 2.15.0+cpu
+- **transformers:** 5.27.1
+
+## How to run it
+
+1. `py -m venv .venv`
+2. `.venv\Scripts\python -m pip install -r requirements.txt`
+3. Open `CordovaComp5.ipynb`, pick the `.venv` kernel, and click **Run All**.
+
+The model downloads automatically the first time. I used seeds (like 42) so you'll get the same outputs I did.
+
+## Training vs. inference
+
+- **Training** is when a model learns from lots of data by adjusting its weights. That was already done for DistilGPT2.
+- **Inference** is using the trained model to make predictions. That's all I did here. No weights were changed.
+
+## What tokens are
+
+The model doesn't read words. It reads tokens, which are pieces of text turned into numbers.
+
+- Common words like "dog" and "park" are one token.
+- Less common words get split up. "hygienist" became 4 tokens (hy, g, ien, ist), and "Albuquerque" became 2.
+- A space changes the token. "dog" and " dog" have different token IDs.
+
+## How context affects generation
+
+The model just continues the text it's given. Changing the wording changed the **style** more than the **quality**:
+
+- "As a veterinarian..." sounded more expert but went in a circle.
+- A Question/Answer prompt didn't answer the question. It turned into website text.
+- A numbered list prompt kept the list format, but the tips made no sense.
+
+## What I learned from sampling
+
+- **Same seed = same output.** This makes results repeatable.
+- **Different seeds = different outputs**, even with the same prompt.
+- **Low temperature (0.3):** predictable, but it said something odd and then got stuck printing blank lines.
+- **Medium temperature (0.7):** gave the most sensible answer.
+- **High temperature (1.5):** rambled and went off topic.
+
+## Failures and risks
+
+- **Unsafe advice:** When asked what to do if a dog eats chocolate, the model never said it was dangerous or to call a vet. One answer even sounded excited about it.
+- **Wrong facts:** It never said Paris is the capital of France, and one answer wrongly connected it to Brussels.
+- **Blank or repeated text:** It sometimes filled the rest of the answer with empty lines.
+
+In a customer-facing product, this could mislead or even harm people. This model would need a lot more safeguards, or a bigger instruction-following model, before being used with customers.
+
+## AI assistance
+
+I used Claude as a step-by-step guide to help organize my notes, validate the code, and check to make sure my outputs were accurate. 
